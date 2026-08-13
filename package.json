@@ -1,0 +1,20 @@
+{
+  "name": "fidelidade",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:merchant": "npm run dev -w @fidelidade/merchant",
+    "dev:customer": "npm run dev -w @fidelidade/customer",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test:renderer": "tsx packages/card-renderer/test/render.test.tsx"
+  },
+  "dependencies": {
+    "tsx": "^4.19.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2"
+  }
+}

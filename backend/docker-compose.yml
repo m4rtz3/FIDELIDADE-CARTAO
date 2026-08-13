@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: fidelidade
+      POSTGRES_PASSWORD: fidelidade
+      POSTGRES_DB: fidelidade
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fidelidade"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:

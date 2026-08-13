@@ -1,0 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Archivo:wght@500;700;800&family=Poppins:wght@400;600;700&family=Montserrat:wght@400;600;800&family=Nunito:wght@400;600;800&family=Work+Sans:wght@400;600;700&family=Oswald:wght@400;600&family=Bebas+Neue&family=Anton&family=Playfair+Display:wght@400;700;900&family=Merriweather:wght@400;700&family=Lora:wght@400;700&family=Bitter:wght@400;700&family=Lobster&family=Pacifico&family=Caveat:wght@400;700&family=Permanent+Marker&family=Righteous&family=JetBrains+Mono:wght@500;700&family=Roboto+Mono:wght@400;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-papel text-grafite font-sans antialiased;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-tinta ring-offset-2 ring-offset-papel;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5
+           font-medium transition disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .btn-primario { @apply btn bg-tinta text-papel hover:bg-tinta-forte; }
+  .btn-secundario { @apply btn border border-papel-borda bg-white hover:bg-papel-sombra; }
+  .campo {
+    @apply w-full rounded-lg border border-papel-borda bg-white px-3 py-2.5
+           text-grafite placeholder:text-grafite/40;
+  }
+  .rotulo { @apply block text-xs font-semibold uppercase tracking-wider text-grafite/60 mb-1.5; }
+  .cartela { @apply rounded-xl border border-papel-borda bg-white shadow-balcao; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

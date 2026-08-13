@@ -1,0 +1,19 @@
+# --- core ---
+sqlalchemy[asyncio]==2.0.51
+alembic==1.19.1
+asyncpg==0.30.0
+psycopg[binary]==3.2.3          # driver sincrono, usado pelo Alembic
+pydantic[email]==2.10.4
+pydantic-settings==2.7.0
+
+# --- api ---
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pyjwt==2.10.1                   # o codigo usa `import jwt` (PyJWT, nao python-jose)
+argon2-cffi==23.1.0
+qrcode[pil]==8.0
+
+# --- consulta de CNPJ (runtime) e testes e2e ---
+httpx==0.28.1
+python-multipart==0.0.20         # upload de arquivos (FastAPI UploadFile)
+pillow==11.1.0                   # dimensoes e validacao de imagem
