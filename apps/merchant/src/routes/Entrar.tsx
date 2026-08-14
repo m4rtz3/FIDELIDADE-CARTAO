@@ -7,6 +7,7 @@ import {
   cnpjTemDvValido,
   type ResultadoSenha,
 } from '../lib/validacao';
+import Logo from '../components/Logo';
 
 interface ConsultaCnpj {
   cnpj: string;
@@ -23,7 +24,7 @@ interface ConsultaCnpj {
 }
 
 export function Entrar({ aoEntrar }: { aoEntrar: () => void }) {
-  const [modo, setModo] = useState<'entrar' | 'cadastrar'>('entrar');
+  const [modo, setModo] = useState<'entrar' | 'cadastrar' | 'esqueci' | 'redefinir'>('entrar');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [nome, setNome] = useState('');
@@ -33,6 +34,10 @@ export function Entrar({ aoEntrar }: { aoEntrar: () => void }) {
   const [lojas, setLojas] = useState<Loja[]>([]);
   const [erro, setErro] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [emailReset, setEmailReset] = useState('');
+  const [codigoReset, setCodigoReset] = useState('');
+  const [novaSenha, setNovaSenha] = useState('');
+  const [dicaReset, setDicaReset] = useState<string | null>(null);
 
   // --- CNPJ ---
   const [consulta, setConsulta] = useState<ConsultaCnpj | null>(null);
@@ -95,6 +100,47 @@ export function Entrar({ aoEntrar }: { aoEntrar: () => void }) {
         razao.trim().length >= 2 &&
         fantasia.trim().length >= 2;
 
+  const forcaNovaSenha = useMemo(
+    () => avaliarSenha(novaSenha, { email: emailReset }),
+    [novaSenha, emailReset],
+  );
+
+  const pedirCodigoReset = async () => {
+    if (!emailReset.trim()) {
+      setErro('Informe o e-mail da sua conta.');
+      return;
+    }
+    setOcupado(true);
+    setErro(null);
+    try {
+      const r = await auth.esqueciSenha(emailReset.trim());
+      setModo('redefinir');
+      setDicaReset(r.codigo_de_teste ? `Código para teste: ${r.codigo_de_teste}` : null);
+    } catch (e) {
+      setErro(e instanceof ErroApi ? e.message : 'Não deu para enviar o código.');
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  const confirmarNovaSenha = async () => {
+    if (!forcaNovaSenha.valida) {
+      setErro('A senha nova ainda não atende aos requisitos.');
+      return;
+    }
+    setOcupado(true);
+    setErro(null);
+    try {
+      const resposta = await auth.redefinirSenha(emailReset.trim(), codigoReset.trim(), novaSenha);
+      sessao.salvar(resposta);
+      aoEntrar();
+    } catch (e) {
+      setErro(e instanceof ErroApi ? e.message : 'Não deu para trocar a senha.');
+    } finally {
+      setOcupado(false);
+    }
+  };
+
   const submeter = async (tenantId?: string) => {
     setOcupado(true);
     setErro(null);
@@ -123,6 +169,83 @@ export function Entrar({ aoEntrar }: { aoEntrar: () => void }) {
       setOcupado(false);
     }
   };
+
+  if (modo === 'esqueci' || modo === 'redefinir') {
+    return (
+      <Moldura
+        titulo={modo === 'esqueci' ? 'Esqueceu a senha?' : 'Nova senha'}
+        subtitulo={
+          modo === 'esqueci'
+            ? 'Informe o e-mail da sua conta. Enviamos um código.'
+            : `Digite o código enviado para ${emailReset} e escolha uma nova senha.`
+        }
+      >
+        {modo === 'esqueci' ? (
+          <div className="space-y-3">
+            <div>
+              <label className="rotulo" htmlFor="email-reset">E-mail</label>
+              <input
+                id="email-reset"
+                type="email"
+                className="campo"
+                value={emailReset}
+                onChange={(e) => setEmailReset(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && void pedirCodigoReset()}
+                autoFocus
+              />
+            </div>
+            {erro && <p className="text-sm text-carimbo">{erro}</p>}
+            <button onClick={() => void pedirCodigoReset()} className="btn-primario w-full" disabled={ocupado}>
+              {ocupado ? 'Enviando…' : 'Enviar código'}
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <div>
+              <label className="rotulo" htmlFor="codigo-reset">Código de 6 dígitos</label>
+              <input
+                id="codigo-reset"
+                className="campo text-center font-mono text-2xl tracking-[0.4em]"
+                inputMode="numeric"
+                maxLength={7}
+                placeholder="000000"
+                value={codigoReset}
+                onChange={(e) => setCodigoReset(e.target.value)}
+                autoFocus
+              />
+            </div>
+            {dicaReset && (
+              <p className="rounded-lg bg-papel-sombra/60 px-3 py-2 font-mono text-xs text-grafite/70">
+                {dicaReset}
+              </p>
+            )}
+            <div>
+              <label className="rotulo" htmlFor="nova-senha">Nova senha</label>
+              <input
+                id="nova-senha"
+                type="password"
+                className="campo"
+                value={novaSenha}
+                onChange={(e) => setNovaSenha(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && void confirmarNovaSenha()}
+              />
+              {novaSenha.length > 0 && <ForcaDaSenha resultado={forcaNovaSenha} />}
+            </div>
+            {erro && <p className="text-sm text-carimbo">{erro}</p>}
+            <button onClick={() => void confirmarNovaSenha()} className="btn-primario w-full" disabled={ocupado}>
+              {ocupado ? 'Trocando…' : 'Trocar senha e entrar'}
+            </button>
+          </div>
+        )}
+        <button
+          onClick={() => { setModo('entrar'); setErro(null); }}
+          className="mt-4 w-full text-sm text-tinta underline underline-offset-4"
+        >
+          Voltar para o login
+        </button>
+      </Moldura>
+    );
+  }
 
   if (lojas.length > 1) {
     return (
@@ -242,6 +365,15 @@ export function Entrar({ aoEntrar }: { aoEntrar: () => void }) {
         </button>
       </form>
 
+      {modo === 'entrar' && (
+        <button
+          onClick={() => { setModo('esqueci'); setEmailReset(email); setErro(null); }}
+          className="mt-2 w-full text-center text-sm text-tinta underline underline-offset-4"
+        >
+          Esqueci minha senha
+        </button>
+      )}
+
       <button
         onClick={() => {
           setModo(modo === 'entrar' ? 'cadastrar' : 'entrar');
@@ -351,8 +483,8 @@ function Moldura({ titulo, subtitulo, children }: { titulo: string; subtitulo: s
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
       <div className="mb-8">
-        <div className="mb-3 inline-block -rotate-3 rounded border-2 border-carimbo px-3 py-1 font-display text-xs font-extrabold uppercase tracking-[0.2em] text-carimbo">
-          Fidelidade
+        <div className="mb-3 inline-block">
+          <Logo tamanho="grande" />
         </div>
         <h1 className="font-display text-3xl font-extrabold tracking-tight text-tinta-forte">{titulo}</h1>
         <p className="mt-1 text-grafite/60">{subtitulo}</p>

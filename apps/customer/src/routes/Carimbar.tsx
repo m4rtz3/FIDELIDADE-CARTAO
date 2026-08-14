@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CardRenderer } from '@fidelidade/card-renderer';
 import { api, sessao, urlDoAsset, ErroApi, novoId, type Cartao } from '../lib/api';
+import Logo from '../components/Logo';
 
 /**
  * Tela que abre quando o cliente aponta a câmera para o QR gerado pelo balcão.
@@ -170,8 +171,8 @@ function Moldura({ children }: { children: React.ReactNode }) {
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-12">
       <div className="mb-6">
-        <div className="inline-block -rotate-3 rounded border-2 border-carimbo px-3 py-1 font-display text-xs font-extrabold uppercase tracking-[0.2em] text-carimbo">
-          Meus cartões
+        <div className="mb-3 inline-block">
+          <Logo tamanho="grande" />
         </div>
       </div>
       <div className="cartela p-6">{children}</div>

@@ -58,6 +58,18 @@ class Settings(BaseSettings):
     # Em producao a propriedade `exigir_otp` ignora este valor e sempre exige.
     otp_enabled: bool = False
 
+    # Qual provedor envia o codigo. "log" (padrao) so escreve no log — serve
+    # para desenvolvimento, nunca para producao. "auto" escolhe SMS para
+    # telefone e e-mail para e-mail. Ver app/services/otp_providers.py.
+    otp_provider: str = "log"
+
+    twilio_account_sid: str | None = None
+    twilio_auth_token: str | None = None
+    twilio_from_number: str | None = None
+
+    sendgrid_api_key: str | None = None
+    sendgrid_from_email: str | None = None
+
     # Armazenamento de imagens do editor. Em producao, troque por bucket
     # (S3/GCS) — o disco local nao sobrevive a deploy em container.
     assets_dir: str = "var/assets"
@@ -116,6 +128,13 @@ class Settings(BaseSettings):
             problemas.append(
                 "CNPJ_LOOKUP_ENABLED=false em producao: CNPJ inventado passaria "
                 "so com os digitos verificadores."
+            )
+
+        if self.otp_provider == "log":
+            problemas.append(
+                "OTP_PROVIDER=log em producao: os codigos ficariam so no log do "
+                "servidor, e ninguem os receberia de verdade. Configure twilio, "
+                "sendgrid ou auto."
             )
 
         for url in (self.customer_app_url, self.merchant_app_url):

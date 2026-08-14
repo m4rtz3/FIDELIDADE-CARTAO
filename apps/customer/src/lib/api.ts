@@ -90,10 +90,27 @@ export interface CartaoDetalhado extends Cartao {
 }
 
 export const api = {
-  entrar: (telefone: string, nome?: string) =>
+  /** Primeira etapa: pede o codigo de verificacao. */
+  solicitarCodigo: (telefone: string) =>
+    requisitar<{
+      enviado: boolean;
+      validade_segundos: number;
+      // So vem fora de producao — em producao o codigo chega por SMS.
+      codigo_de_teste: string | null;
+    }>('/customer/auth/otp', {
+      method: 'POST',
+      corpo: { phone_e164: telefone },
+    }),
+
+  /** Segunda etapa: troca o codigo por uma sessao. */
+  entrar: (telefone: string, codigo?: string, nome?: string) =>
     requisitar<{ access_token: string }>('/customer/auth/login', {
       method: 'POST',
-      corpo: { phone_e164: telefone, display_name: nome ?? null },
+      corpo: {
+        phone_e164: telefone,
+        display_name: nome ?? null,
+        codigo: codigo ?? null,
+      },
     }),
 
   previa: (codigo: string) =>

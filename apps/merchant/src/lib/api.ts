@@ -134,6 +134,17 @@ export const api = {
 // Endpoints
 // -------------------------------------------------------------------------
 export const auth = {
+  esqueciSenha: (email: string) =>
+    api.post<{ enviado: boolean; codigo_de_teste: string | null }>(
+      '/auth/esqueci-senha',
+      { email },
+    ),
+  redefinirSenha: (email: string, codigo: string, novaSenha: string) =>
+    api.post<RespostaToken>('/auth/redefinir-senha', {
+      email,
+      codigo,
+      nova_senha: novaSenha,
+    }),
   entrar: (email: string, senha: string, tenantId?: string) =>
     api.post<RespostaToken>('/auth/login', {
       email,

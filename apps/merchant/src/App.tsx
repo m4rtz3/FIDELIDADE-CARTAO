@@ -7,6 +7,7 @@ import Editor from './routes/Editor';
 import Balcao from './routes/Balcao';
 import QrAdesao from './routes/QrAdesao';
 import Carimbar from './routes/Carimbar';
+import Logo from './components/Logo';
 
 export default function App() {
   const [autenticado, setAutenticado] = useState(() => Boolean(sessao.token()));
@@ -74,11 +75,8 @@ export default function App() {
     <div className="min-h-screen">
       <header className="border-b border-papel-borda bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-4 px-6 py-4">
-          <button
-            onClick={() => navegar({ nome: 'cartoes' })}
-            className="-rotate-3 rounded border-2 border-carimbo px-2 py-0.5 font-display text-[10px] font-extrabold uppercase tracking-[0.2em] text-carimbo"
-          >
-            Fidelidade
+          <button onClick={() => navegar({ nome: 'cartoes' })} className="inline-flex items-center">
+            <Logo tamanho="pequeno" />
           </button>
           <nav className="flex gap-1">
             <Aba
